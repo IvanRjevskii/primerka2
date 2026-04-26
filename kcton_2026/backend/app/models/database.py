@@ -1,5 +1,6 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey
+from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, Text, DateTime
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship
+from datetime import datetime
 
 from app.core.config import settings
 
@@ -38,13 +39,6 @@ class Region(Base):
     population_2024 = Column(Float)
     
     # Growth rates
-    growth_2018 = Column(Float)
-    growth_2019 = Column(Float)
-    growth_2020 = Column(Float)
-    growth_2021 = Column(Float)
-    growth_2022 = Column(Float)
-    growth_2023 = Column(Float)
-    growth_2024 = Column(Float)
     growth_rate_2018_2024 = Column(Float)
     
     # Demographics
@@ -63,11 +57,17 @@ class Region(Base):
             if getattr(self, f"population_{year}") is not None
         }
     
-    def get_growth_dict(self):
+    def to_dict(self):
         return {
-            str(year): getattr(self, f"growth_{year}")
-            for year in range(2018, 2025)
-            if getattr(self, f"growth_{year}") is not None
+            "id": self.id,
+            "region_name": self.region_name,
+            "region_code": self.region_code,
+            "population": self.get_population_dict(),
+            "growth_rate_2018_2024": self.growth_rate_2018_2024,
+            "birth_rate": self.birth_rate,
+            "death_rate": self.death_rate,
+            "natural_growth": self.natural_growth,
+            "migration_growth": self.migration_growth,
         }
 
 
@@ -98,4 +98,14 @@ class Municipality(Base):
             str(year): getattr(self, f"population_{year}")
             for year in range(2018, 2025)
             if getattr(self, f"population_{year}") is not None
+        }
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "mun_type": self.mun_type,
+            "region_code": self.region_code,
+            "population": self.get_population_dict(),
+            "growth_rate_2018_2024": self.growth_rate_2018_2024,
         }
